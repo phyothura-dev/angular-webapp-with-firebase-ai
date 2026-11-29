@@ -9,17 +9,17 @@
     },
     "countryTemplateId": {
       "defaultValue": {
-        "value": "country-food-guide-v0-0-1"
+        "value": "country-animal-guide-v0-0-1"
       },
       "description": "Country Prompt Template Id",
       "valueType": "STRING"
     }
   },
   "version": {
-    "versionNumber": "7",
-    "updateTime": "2026-11-26T15:09:26.651937Z",
+    "versionNumber": "1",
+    "updateTime": "2026-11-29T03:06:43.099319Z",
     "updateUser": {
-      "email": "cleung334@gmail.com"
+      "email": "codedev863@gmail.com"
     },
     "updateOrigin": "CONSOLE",
     "updateType": "INCREMENTAL_UPDATE"

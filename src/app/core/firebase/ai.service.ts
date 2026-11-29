@@ -1,22 +1,43 @@
 import { inject, Service } from '@angular/core';
+import { getTemplateGenerativeModel } from 'firebase/ai';
 import type { Content, TemplateGenerativeModel, TemplateRequest } from 'firebase/ai';
 import { ConfigService } from './config.service';
 
 @Service()
 export class AiService {
-  // eslint-disable-next-line no-unused-private-class-members
   #configService = inject(ConfigService);
-  // eslint-disable-next-line no-unused-private-class-members
   #templateModel: TemplateGenerativeModel | null = null;
 
-  // TODO:  implement TemplateGenerativeModel to generate results
+  private getTemplateModel(): TemplateGenerativeModel {
+    if (!this.#templateModel) {
+      this.#templateModel = getTemplateGenerativeModel(this.#configService.aiBackend);
+    }
+    return this.#templateModel;
+  }
+
   async generateResponse(request: TemplateRequest): Promise<Content | undefined> {
-    console.log('Request', request);
-    return Promise.resolve(undefined);
+    const result = await this.getTemplateModel().generateContent(request);
+    const response = result.response;
+
+    const firstContent = (response.candidates || []).find((c) => c.content.parts.length > 0);
+    return firstContent?.content;
   }
 
   async generateInlineData(request: TemplateRequest): Promise<string> {
-    console.log('Request', request);
-    return Promise.resolve('');
+    const result = await this.getTemplateModel().generateContent(request);
+    const response = result.response;
+
+    const parts = response.inlineDataParts();
+    if (!parts) {
+      return '';
+    }
+
+    const imagePart = parts.find((part) => !!part.inlineData);
+    if (!imagePart?.inlineData) {
+      return '';
+    }
+
+    const { mimeType, data } = imagePart.inlineData;
+    return `data:${mimeType};base64,${data}`;
   }
 }

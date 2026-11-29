@@ -1,59 +1,88 @@
-# Devfest2026AngularAiLogicStarter
+<!-- cspell:ignore firebaserc prebuild railsstudent -->
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.1.
+# Angular Web App with Firebase AI Logic
 
-## Development server
+An Angular 22 web application built as part of the **DevFest 2026 Workshop**:
+[Build an Angular Web App with Firebase AI Logic Server Prompt Templates](https://railsstudent.github.io/devfest-2026-workshop/angular-firebase-ai-logic-server-prompt-template/).
 
-To start a local development server, run:
+This project demonstrates how to invoke **Firebase AI Logic Server Prompt Templates** securely from an Angular client using **App Check** and **Firebase Remote Config** (including real-time updates) without hardcoding prompts, model configurations, or template versions in frontend code.
 
-```bash
-ng serve
-```
+## Features
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- **Country Guide (`/country`)**: Generates a 3x3 vintage editorial food poster (`country-food-guide-v0-0-1`) or a 3D wildlife infographic poster (`country-animal-guide-v0-0-1`) for a selected country using `gemini-nano-banana-2.1` with Google Search grounding.
+- **YouTube Video Summarizer (`/summarizer`)**: Accepts a public YouTube URL and returns a structured JSON summary (`summary`, `topic`, and `tags`) via `summarize-youtube-url-v0-0-1` (`gemini-3.8-flash`).
+- **Server Prompt Templates (`TemplateGenerativeModel`)**: Keeps prompts, system instructions, schemas, and grounding tools on Firebase servers, enforced with **template-only mode**.
+- **Firebase App Check (Debug Mode)**: Protects Firebase AI Logic endpoints with `ReCaptchaEnterpriseProvider` and `useLimitedUseAppCheckTokens: true`, using a pinned local debug token during development.
+- **Firebase Remote Config + Real-Time Listener**: Dynamically switches between prompt template versions (`countryTemplateId`, `summarizeTemplateId`) at runtime and updates in-memory via `onConfigUpdate` without refreshing the browser.
 
-## Code scaffolding
+## Tech Stack
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- **Frontend**: Angular 22 (Standalone Components, Signals, Signal Forms), Tailwind CSS v4
+- **Firebase**: Firebase SDK (`firebase/app`, `firebase/app-check`, `firebase/ai` with `AgentPlatformBackend`, `firebase/remote-config`), Firebase App Hosting Emulator
+- **Tooling**: Node.js 24, TypeScript 6, Vitest, ESLint, Prettier, Knip, CSpell, Husky & Commitlint
 
-```bash
-ng generate component component-name
-```
+## Prerequisites
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+- [Node.js 24+](https://nodejs.org/) (`.nvmrc` included)
+- A Firebase project with:
+  - **Firebase AI Logic** enabled (template-only mode recommended)
+  - **Firebase App Check** enforced for Firebase AI Logic
+  - **Firebase Remote Config** configured with `countryTemplateId` and `summarizeTemplateId`
+  - **Server Prompt Templates** created (`country-food-guide-v0-0-1`, `country-animal-guide-v0-0-1`, `summarize-youtube-url-v0-0-1`)
 
-```bash
-ng generate --help
-```
+## Local Setup
 
-## Building
+1. **Install dependencies** (using Node 24):
 
-To build the project run:
+   ```bash
+   nvm use
+   npm install
+   ```
 
-```bash
-ng build
-```
+2. **Link your Firebase project** in `.firebaserc`:
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+   ```bash
+   npx firebase login
+   ```
 
-## Running unit tests
+   Update `.firebaserc` with your Firebase Project ID under `"default"`.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+3. **Configure local environment variables**:
 
-```bash
-ng test
-```
+   ```bash
+   cp firebase/.env.example firebase/.env
+   ```
 
-## Running end-to-end tests
+   Set `APP_FIREBASE_WEB_APP_NAME` to your Firebase Web App nickname.
 
-For end-to-end (e2e) testing, run:
+4. **Generate Firebase config & fetch Remote Config defaults**:
 
-```bash
-ng e2e
-```
+   ```bash
+   npm run config:generate
+   npm run config:fetch
+   ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+5. **Start the Firebase App Hosting emulator**:
+   ```bash
+   npm run firebase:emulators:start
+   ```
+   Open `http://localhost:5005`, copy the `Firebase App Check debug token` from the browser console, register it in **Firebase Console → App Check → Apps → Manage debug tokens**, add it to `APP_FIREBASE_APPCHECK_DEBUG_TOKEN` in `firebase/.env`, re-run `npm run config:generate`, and restart the emulator.
 
-## Additional Resources
+## Useful Scripts
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| Command                            | Description                                                                  |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| `npm run firebase:emulators:start` | Start Firebase App Hosting emulator on `http://localhost:5005`               |
+| `npm start`                        | Start Angular dev server (`ng serve`)                                        |
+| `npm run build`                    | Run prebuild config scripts and build for production                         |
+| `npm test`                         | Run unit tests with Vitest                                                   |
+| `npm run lint`                     | Run Angular ESLint, circular dependency check (`knip`), and `cspell`         |
+| `npm run config:generate`          | Generate `public/firebase.config.json` from `firebase/.env`                  |
+| `npm run config:fetch`             | Fetch Remote Config defaults into `public/remote-config-defaults.json`       |
+| `npm run config:pull`              | Pull live Remote Config template into `firebase/remote-config-template.json` |
+| `npm run config:push`              | Deploy `firebase/remote-config-template.json` to Firebase Remote Config      |
+
+## Workshop Reference
+
+- Workshop Guide: [DevFest 2026 — Angular + Firebase AI Logic Server Prompt Templates](https://railsstudent.github.io/devfest-2026-workshop/angular-firebase-ai-logic-server-prompt-template/)
+- Starter Repository: [railsstudent/devfest-2026-angular-ai-logic-starter](https://github.com/railsstudent/devfest-2026-angular-ai-logic-starter)
